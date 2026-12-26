@@ -2,8 +2,8 @@
 from pathlib import Path
 import json,csv,hashlib,textwrap,html
 root=Path(__file__).resolve().parent.parent;dist=root/'dist';out=dist/'assets/advanced';out.mkdir(exist_ok=True)
-specs=[('1','C1 · Society, rules & judgement','C1','#416c84','advanced-1.tsv'),('2','C2 · Nature & fine distinctions','C2','#527658','advanced-2.tsv'),('3','C1–C2 · Engineering precision','C1–C2','#755c94','advanced-3.tsv')]
-topics=json.loads((dist/'topics.json').read_text());topics=[t for t in topics if t['code'] not in {'1','2','3'}]
+specs=[('1','C1 · Society, rules & judgement','C1','#416c84','advanced-1.tsv'),('2','C2 · Nature & fine distinctions','C2','#527658','advanced-2.tsv'),('3','C1–C2 · Engineering precision','C1–C2','#755c94','advanced-3.tsv'),('2412','Christmas','Christmas','#236548','christmas.tsv')]
+topics=json.loads((dist/'topics.json').read_text());topics=[t for t in topics if t['code'] not in {spec[0] for spec in specs}]
 for code,title,level,accent,file in specs:
  rows=[line.split('|') for line in (root/'content'/file).read_text().splitlines() if line.strip()];assert len(rows)==32 and all(len(r)==7 for r in rows)
  entries=[];bundle={}
@@ -19,7 +19,9 @@ for code,title,level,accent,file in specs:
  refs=['https://rm.coe.int/cefr-companion-vol-ume-with-new-descriptors-2018/1680787989']
  if code=='2':refs+=['https://www.epa.gov/expobox/exposure-assessment-tools-media-aquatic-biota']
  if code=='3':refs+=['https://www.mathworks.com/help/matlab/ref/cond.html','https://info.ornl.gov/sites/publications/Files/Pub162179.pdf']
- topics.append(dict(code=code,title=title,cefrTarget=level,presentation='definition',note='Advanced practice with close meanings and demanding contexts. The level is a teaching target, not an official rating for every individual word.',references=refs,entries=entries,bundle=path))
+ if code=='2412':
+  topics.append(dict(code=code,title=title,presentation='definition',note='Christmas traditions in Poland and Britain. Match each word or sentence to its meaning.',entries=entries,bundle=path))
+ else: topics.append(dict(code=code,title=title,cefrTarget=level,presentation='definition',note='Advanced practice with close meanings and demanding contexts. The level is a teaching target, not an official rating for every individual word.',references=refs,entries=entries,bundle=path))
  with (dist/'lessons'/f'{code}.csv').open('w',encoding='utf-8-sig',newline='') as f:
   wr=csv.writer(f);wr.writerow(['English','Polish','Type','Meaning cue','Context example','Example in Polish']);wr.writerows((e['word'],e['meaning_pl'],e['kind'],e['gloss'],e['example'],e['example_pl']) for e in entries)
 (dist/'topics.json').write_text(json.dumps(topics,ensure_ascii=False,indent=2));print([(t['code'],len(t['entries'])) for t in topics])

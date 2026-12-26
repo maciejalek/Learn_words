@@ -13,14 +13,19 @@ for code,title,level,accent,file in specs:
    lines=textwrap.wrap(gloss,36);assert len(lines)<=8,(term,lines)
    texts=''.join(f'<text x="24" y="{85+j*25}" font-family="sans-serif" font-size="18" fill="#243842">{html.escape(line)}</text>' for j,line in enumerate(lines))
    svg=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 320"><rect x="1" y="1" width="398" height="318" rx="20" fill="#fffefa" stroke="{accent}" stroke-width="2"/><path d="M20 1h360q19 0 19 20v25H1V21Q1 1 20 1" fill="{accent}"/><text x="24" y="30" font-family="sans-serif" font-size="14" fill="white">{html.escape(level)} · PRECISE MEANING</text>{texts}<text x="24" y="299" font-family="sans-serif" font-size="12" fill="{accent}">{html.escape(group)}</text></svg>'
-   path=f'assets/advanced/{ident}.svg';(dist/path).write_text(svg);bundle[path]=svg
+   path=f'assets/advanced/{ident}.svg'
+   if code=='2412': svg=(dist/path).read_text()
+   else: (dist/path).write_text(svg)
+   bundle[path]=svg
    entries.append(dict(id=ident,word=word,meaning_pl=meaning,kind=kind,person='lesson' if kind=='sentence' else None,category='advanced-'+group.lower().replace(' ','-'),focusGroup=group,topicCode=code,image=path,gloss=gloss,presentation='definition',headword=term,example=example,example_pl=example_pl,source='Original bilingual teaching text and vector meaning card',source_url='https://github.com/maciejalek/Learn_words',license='CC-BY-SA-4.0',changes='Original card; no third-party illustration.'))
+   if code=='2412':
+    entries[-1].update(gloss='',presentation='picture',source='AI-generated Christmas illustration',changes='Cropped and optimised for picture cards.',category='lesson-words' if kind=='word' else 'lesson-phrases')
  raw=json.dumps(bundle,ensure_ascii=False,separators=(',',':'));h=hashlib.sha256(raw.encode()).hexdigest()[:12];path=f'assets/advanced/pictures.{code}.{h}.json';(dist/path).write_text(raw)
  refs=['https://rm.coe.int/cefr-companion-vol-ume-with-new-descriptors-2018/1680787989']
  if code=='2':refs+=['https://www.epa.gov/expobox/exposure-assessment-tools-media-aquatic-biota']
  if code=='3':refs+=['https://www.mathworks.com/help/matlab/ref/cond.html','https://info.ornl.gov/sites/publications/Files/Pub162179.pdf']
  if code=='2412':
-  topics.append(dict(code=code,title=title,presentation='definition',note='Christmas traditions in Poland and Britain. Match each word or sentence to its meaning.',entries=entries,bundle=path))
+  topics.append(dict(code=code,title=title,note='Christmas traditions in Poland and Britain. Listen and choose the matching picture.',entries=entries,bundle=path))
  else: topics.append(dict(code=code,title=title,cefrTarget=level,presentation='definition',note='Advanced practice with close meanings and demanding contexts. The level is a teaching target, not an official rating for every individual word.',references=refs,entries=entries,bundle=path))
  with (dist/'lessons'/f'{code}.csv').open('w',encoding='utf-8-sig',newline='') as f:
   wr=csv.writer(f);wr.writerow(['English','Polish','Type','Meaning cue','Context example','Example in Polish']);wr.writerows((e['word'],e['meaning_pl'],e['kind'],e['gloss'],e['example'],e['example_pl']) for e in entries)
